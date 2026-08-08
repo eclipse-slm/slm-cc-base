@@ -12,6 +12,5 @@
     body:
       NODE: "{{ resource_id }}"
       ServiceID: "node_exporter"
-
     headers:
       Authorization: "Bearer {{ _consul_token }}"
