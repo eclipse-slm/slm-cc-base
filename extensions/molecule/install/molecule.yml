@@ -71,7 +71,7 @@ ansible:
       ansible_playbook:
         - --diff
         - --force-handlers
-        - -e target_hosts="all:!consul:!vault:!prometheus"
+        - -e target_hosts="all:!target_host:!consul:!vault:!prometheus"
       ansible_navigator:
         - --mode stdout
         - --pull-policy missing
