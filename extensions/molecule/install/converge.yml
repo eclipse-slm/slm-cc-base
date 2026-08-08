@@ -20,6 +20,7 @@
         vault_root_token: "{{ vault_root_token }}"
         consul_token: "{{ consul_master_token }}"
         vault_token: "{{ vault_root_token }}"
+        slm_cc_base_consul_token: "{{ consul_master_token }}"
       delegate_facts: true
       delegate_to: localhost
 
@@ -31,7 +32,7 @@
   gather_facts: false
   become: true
   vars_files:
-    - defaults/main.yml
+    - ../default/defaults/main.yml
   pre_tasks:
     # Ensure consul/vault lookups work on localhost
     - name: Write Hosts to /etc/hosts on Control node
