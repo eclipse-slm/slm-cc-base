@@ -51,8 +51,19 @@ ansible:
     ssh_connection:
       pipelining: true
   env:
+    # ANSIBLE-SPECIFIC:
     ANSIBLE_FORCE_COLOR: "1"
     ANSIBLE_LOAD_CALLBACK_PLUGINS: "1"
+
+    # SLM-SPECIFIC:
+    SLM_HOSTNAME: myhost.local
+    SLM_IP: 172.17.0.1
+    SLM_VERSION: 1.5.0-SNAPSHOT
+    INSTALL_DIRECTORY: /opt/eclipse-slm
+
+    # ROLE-SPECIFIC:
+    VAULT_URL: http://vault:8200
+    CONSUL_URL: http://consul:8500
 
   executor:
     backend: ansible-playbook
@@ -60,16 +71,17 @@ ansible:
       ansible_playbook:
         - --diff
         - --force-handlers
+        - -e target_hosts="all:!consul:!vault:!prometheus"
       ansible_navigator:
         - --mode stdout
         - --pull-policy missing
         - --execution-environment-image ghcr.io/ansible/community-ansible-dev-tools:latest
 
   playbooks:
-    create: ../default/create.yml
-    destroy: ../default/destroy.yml
+    create: ../default/create-kv.yml
+    destroy: ../default/destroy-kv.yml
     # use converge.sh in root directory for converge
-    converge:
+    converge: converge.yml
     cleanup: ../default/cleanup.yml
 
 
