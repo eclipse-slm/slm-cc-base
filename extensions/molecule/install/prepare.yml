@@ -3,7 +3,7 @@
   become: true
   gather_facts: true
   vars_files:
-    - defaults/main.yml
+    - ../default/defaults/main.yml
   roles:
     - fabos.slm-ansible-role-docker
   tasks:
