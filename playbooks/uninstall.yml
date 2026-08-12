@@ -21,7 +21,7 @@
   vars:
     state: absent
   roles:
-    - "node_exporter"
+    - "eclipse-slm.node_exporter"
 
 - name: "Remove host from Prometheus targets"
   hosts: localhost
