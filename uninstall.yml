@@ -1,37 +1,12 @@
 ---
-- name: "Create inventory with target host(s) and set facts"
-  hosts: localhost
-  connection: local
-  gather_facts: false
-  tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
-
-    - name: "Set Consul and SLM node facts"
-      ansible.builtin.set_fact:
-        consul_url: "{{ slm_cc_base_consul_url | default(lookup('env', 'CONSUL_URL')) }}"
-        consul_token: "{{ slm_cc_base_consul_token | default(lookup('env', 'CONSUL_TOKEN')) }}"
-        slm_consul_node_name: "SLM"
-
-- name: "Uninstall - FabOS Device"
-  hosts: "{{ target_hosts | default('all') }}"
+# Resource Management removes the Prometheus target of the resource
+- name: "Uninstall node_exporter"
+  hosts: ssh
   gather_facts: true
   become: true
   vars:
     state: absent
-  roles:
-    - "eclipse-slm.node_exporter"
-
-- name: "Remove host from Prometheus targets"
-  hosts: localhost
-  connection: local
-  gather_facts: false
-  become: false
   tasks:
-    - ansible.builtin.include_role:
-        name: "prometheus"
-        tasks_from: remove_target.yml
-      vars:
-        _consul_url: "{{ consul_url }}"
-        _consul_token: "{{ consul_token }}"
+    - name: "Uninstall node_exporter"
+      ansible.builtin.include_role:
+        name: "node_exporter"
