@@ -1,4 +1,4 @@
 ---
-# Source of truth for the image ghcr.io/eclipse-slm/ansible-ee-cc-base (SLM: ansible_service/ee/capabilities/cc-base).
+# Must match execution-environment/requirements.yml, which is baked into the image ghcr.io/eclipse-slm/ansible-ee-cc-base.
 # The playbooks need no collections. Nothing is installed at job start.
 collections: []
