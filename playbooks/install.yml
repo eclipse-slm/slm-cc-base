@@ -1,0 +1,16 @@
+---
+- name: "Install capability"
+  hosts: ssh
+  gather_facts: true
+  become: true
+  tasks:
+    - name: "Install node_exporter"
+      ansible.builtin.include_role:
+        name: "node_exporter"
+
+    # Resource Management registers the Prometheus target (Consul) from service_meta
+    - name: "Report the node_exporter port"
+      ansible.builtin.set_stats:
+        data:
+          service_meta:
+            node_exporter_port: "9100"

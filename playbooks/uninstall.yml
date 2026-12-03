@@ -1,0 +1,12 @@
+---
+# Resource Management removes the Prometheus target of the resource
+- name: "Uninstall node_exporter"
+  hosts: ssh
+  gather_facts: true
+  become: true
+  vars:
+    state: absent
+  tasks:
+    - name: "Uninstall node_exporter"
+      ansible.builtin.include_role:
+        name: "node_exporter"
