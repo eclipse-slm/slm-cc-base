@@ -71,8 +71,8 @@ The result is reported with `set_stats` (`service_meta.node_exporter_port`); `an
 The playbooks of this capability run in their own execution environment image
 `ghcr.io/eclipse-slm/ansible-ee-cc-base`, defined in the directory `execution-environment/`:
 
-- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/ansible-ee-base` (pinned via
-  `ARG BASE_IMAGE`) and installs the files below; nothing is installed at job start.
+- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (pinned via
+  `ARG BASE_IMAGE`; the base image is versioned independently of the SLM) and installs the files below; nothing is installed at job start.
 - `requirements.txt` (Python packages), `requirements.yml` (collections), `roles.yml` (roles): exactly what the
   playbooks of this repository need. Keep them in sync with `collections/requirements.yml` and
   `roles/requirements.yml`.
