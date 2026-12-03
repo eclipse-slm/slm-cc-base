@@ -6,11 +6,11 @@ Base configuration capability of [Eclipse SLM](https://github.com/eclipse-slm/sl
 ## Description
 
 The playbooks use the role [`node_exporter`](https://github.com/eclipse-slm/slm-ansible-role-node-exporter)
-(version 1.0.0, see `roles/requirements.yml`). On the target host (Linux with systemd, `become` required) it
+(version 1.0.1, see `roles/requirements.yml`). On the target host (Linux with systemd, `become` required) it
 
 * creates the user `node_exporter`,
-* downloads node_exporter 1.5.0 from GitHub to `/opt/node-exporter/` (`linux-amd64` build, `linux-armv7` build on
-  Raspbian),
+* downloads node_exporter 1.9.1 from GitHub to `/opt/node-exporter/`, choosing the build by CPU architecture
+  (`amd64`, `arm64`, `armv7`, `armv6`, `386`; other architectures fail with a clear message),
 * installs and starts the systemd service `node_exporter` and opens TCP port `9100` with iptables (and restarts
   `firewalld` on RedHat-family hosts).
 
