@@ -1,0 +1,30 @@
+{
+  "id": "657d64b6-7f8a-41b7-8202-d3fb7c0ddaac",
+  "capabilityClass": "BaseConfigurationCapability",
+  "name": "Base-Config",
+  "logo": "mdi-factory",
+  "playbookContract": "1.0",
+  "type": [
+    "SETUP"
+  ],
+  "actions": {
+    "UNINSTALL": {
+      "actionClass": "AnsibleAction",
+      "actionType": "UNINSTALL",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-cc-base:${capability.version}",
+      "playbook": "uninstall.yml",
+      "connectionTypes": [
+        "ssh"
+      ]
+    },
+    "INSTALL": {
+      "actionClass": "AnsibleAction",
+      "actionType": "INSTALL",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-cc-base:${capability.version}",
+      "playbook": "install.yml",
+      "connectionTypes": [
+        "ssh"
+      ]
+    }
+  }
+}

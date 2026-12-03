@@ -1,0 +1,6 @@
+---
+roles:
+  - src: git+https://github.com/eclipse-slm/slm-ansible-role-node-exporter
+    scm: git
+    version: 1.0.1
+    name: node_exporter
