@@ -14,7 +14,7 @@ on:
 
 jobs:
   molecule:
-    uses: eclipse-slm/slm/.github/workflows/molecule-container-test.yml@feature/molecule-test-image
+    uses: eclipse-slm/slm/.github/workflows/molecule-container-test.yml@develop
     with:
       image: ansible-ee-cc-base
       scenario: container
