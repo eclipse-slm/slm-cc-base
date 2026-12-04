@@ -78,7 +78,7 @@ The playbooks of this capability run in their own execution environment image
   `roles/requirements.yml`.
 
 The image is built by the workflow `.github/workflows/build-execution-environment.yml` (reusable workflow of
-`eclipse-slm/slm`): a tag `X.Y.Z` builds and pushes `ghcr.io/eclipse-slm/ansible-ee-cc-base:X.Y.Z`, the branch `main`
+`eclipse-slm/slm-ansible-service`): a tag `X.Y.Z` builds and pushes `ghcr.io/eclipse-slm/ansible-ee-cc-base:X.Y.Z`, the branch `main`
 builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-cc-base:${capability.version}`, i.e. with the tag the capability is imported from.
 
@@ -111,8 +111,8 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --group-add "$(stat
 ```
 
 Containers share the kernel of the runner, so the firewall rule is only checked inside the container's network
-namespace (no real firewall behaviour). Approach and limits: `ansible_service/ee/README.md` (section *Molecule tests*)
-in [eclipse-slm/slm](https://github.com/eclipse-slm/slm).
+namespace (no real firewall behaviour). Approach and limits: `ee/README.md` (section *Molecule tests*)
+in [eclipse-slm/slm-ansible-service](https://github.com/eclipse-slm/slm-ansible-service).
 
 ### Test matrix
 
