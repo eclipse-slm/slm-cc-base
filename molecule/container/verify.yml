@@ -1,0 +1,44 @@
+---
+# After install.yml: node_exporter runs as service, answers on port 9100, the firewall rule exists.
+- name: Verify install
+  hosts: ssh
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Wait for port 9100
+      ansible.builtin.wait_for:
+        port: 9100
+        timeout: 30
+
+    - name: Read the service state
+      ansible.builtin.systemd_service:
+        name: node_exporter
+      register: node_exporter_service
+
+    - name: Service node_exporter is active and runs as user node_exporter
+      ansible.builtin.assert:
+        that:
+          - node_exporter_service.status.ActiveState == "active"
+          - node_exporter_service.status.User == "node_exporter"
+
+    - name: Get the metrics
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: true
+      register: metrics
+
+    - name: Metrics come from node_exporter 1.9.1
+      ansible.builtin.assert:
+        that:
+          - "'node_exporter_build_info' in metrics.content"
+          - "'version=\"1.9.1\"' in metrics.content"
+
+    - name: Read the INPUT chain
+      ansible.builtin.command: iptables -S INPUT
+      register: input_chain
+      changed_when: false
+
+    - name: Firewall rule for port 9100 exists
+      ansible.builtin.assert:
+        that: input_chain.stdout is search('-p tcp .*--dport 9100 -j ACCEPT')
+        fail_msg: "{{ input_chain.stdout_lines }}"

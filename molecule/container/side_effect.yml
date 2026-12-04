@@ -1,0 +1,48 @@
+---
+# Runs uninstall.yml (the UNINSTALL action) and verifies that it removed everything install.yml created.
+- name: Uninstall
+  ansible.builtin.import_playbook: ../../uninstall.yml
+
+- name: Verify uninstall
+  hosts: ssh
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Port 9100 is closed
+      ansible.builtin.wait_for:
+        port: 9100
+        state: stopped
+        timeout: 30
+
+    - name: Read the removed paths
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/systemd/system/node_exporter.service
+        - /opt/node-exporter
+      register: removed_paths
+
+    - name: Service file and download folder are removed
+      ansible.builtin.assert:
+        that: removed_paths.results | selectattr('stat.exists') | list | length == 0
+        fail_msg: "still present: {{ removed_paths.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+
+    - name: Look up the user node_exporter
+      ansible.builtin.getent:
+        database: passwd
+        key: node_exporter
+        fail_key: false
+
+    - name: User node_exporter is removed
+      ansible.builtin.assert:
+        that: ansible_facts.getent_passwd.node_exporter is none
+
+    - name: Read the INPUT chain
+      ansible.builtin.command: iptables -S INPUT
+      register: input_chain
+      changed_when: false
+
+    - name: Firewall rule for port 9100 is removed
+      ansible.builtin.assert:
+        that: input_chain.stdout is not search('--dport 9100')
+        fail_msg: "{{ input_chain.stdout_lines }}"

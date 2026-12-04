@@ -82,13 +82,67 @@ The image is built by the workflow `.github/workflows/build-execution-environmen
 builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-cc-base:${capability.version}`, i.e. with the tag the capability is imported from.
 
+## Tests
+
+The playbooks are tested with molecule **in the execution environment of the capability**, i.e. with exactly the
+ansible-core, role and Python packages the SLM runs them with: the test image
+`ghcr.io/eclipse-slm/ansible-ee-cc-base:<tag>-molecule` is the execution environment plus molecule (built by
+`.github/workflows/build-execution-environment.yml` next to the execution environment: tag `X.Y.Z` ->
+`:X.Y.Z-molecule`, `main` -> `:main-molecule`, pull requests build only).
+
+**Container tests** (scenario `molecule/container`, workflow `.github/workflows/molecule.yml` with the shared workflow
+`molecule-container-test.yml` of Eclipse SLM): on every pull request, on pushes to `main`, weekly (Monday 04:17 UTC,
+to detect breakage from updated distribution images) and manually. One job per platform builds a privileged container
+with systemd from the official distribution image and runs
+
+1. `install.yml` (the `INSTALL` action),
+2. verify: service `node_exporter` active as user `node_exporter`, metrics of node_exporter 1.9.1 on port 9100,
+   iptables rule for port 9100,
+3. `uninstall.yml` (the `UNINSTALL` action) and verify: port closed, service file, `/opt/node-exporter` and the user
+   removed, iptables rule removed.
+
+`molecule/container/prepare.yml` adds what a typical server has and the role expects: iptables, and firewalld (running)
+on the RedHat family. Run it locally (Docker on a cgroup v2 host, the repository writable for uid 1000):
+
+```bash
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --group-add "$(stat -c %g /var/run/docker.sock)" \
+  -v "$PWD:$PWD" -w "$PWD" -e MOLECULE_IMAGE=debian:13 -e MOLECULE_PLATFORM_NAME=debian13 \
+  ghcr.io/eclipse-slm/ansible-ee-cc-base:main-molecule molecule test -s container
+```
+
+Containers share the kernel of the runner, so the firewall rule is only checked inside the container's network
+namespace (no real firewall behaviour). Approach and limits: `ansible_service/ee/README.md` (section *Molecule tests*)
+in [eclipse-slm/slm](https://github.com/eclipse-slm/slm).
+
+### Test matrix
+
+| Operating system | GitHub Actions (containers) | Jenkins (VMs) |
+|---|---|---|
+| Ubuntu 26.04 | ✓ `ubuntu:26.04` | – |
+| Ubuntu 24.04 | ✓ `ubuntu:24.04` | – |
+| Ubuntu 22.04 | ✓ `ubuntu:22.04` | – |
+| Ubuntu 20.04, 18.04 | – (end of life, systemd not reliable in containers on cgroup v2) | – |
+| Debian 13 | ✓ `debian:13` | – |
+| Debian 12 | ✓ `debian:12` | – |
+| Debian 11 | – (end of life, systemd not reliable in containers on cgroup v2) | – |
+| RHEL family 10 | ✓ `almalinux:10` | – |
+| RHEL family 9 | ✓ `almalinux:9` | – |
+| CentOS 7, 8 | – (end of life, systemd not reliable in containers on cgroup v2) | – |
+| Windows | – (not supported by the capability) | – |
+
+This repository has no `Jenkinsfile`, so there are no VM tests; `extensions/molecule/default` is an old VM scenario
+(vSphere/KubeVirt, AWX era) that no pipeline runs. The capability repositories with a `Jenkinsfile` test older
+distributions (Ubuntu 18.04-24.04, CentOS 7-10, Debian 11-13) on OpenStack VMs. The architectures other than
+`amd64` (see [Description](#description)) are not tested.
+
 ## Compatibility
 
-| SLM version | capability version | playbook contract | notes |
-|---|---|---|---|
-| 1.3.0 | 1.0.0 | – | executed by AWX |
-| 1.4.0 | 1.0.1 | – | executed by AWX |
-| 1.5.0 | 1.1.0 | 1.0 | executed by the `ansible_service` |
+| SLM version | capability version | playbook contract | notes | automated tests |
+|---|---|---|---|---|
+| 1.3.0 | 1.0.0 | – | executed by AWX | – |
+| 1.4.0 | 1.0.1 | – | executed by AWX | – |
+| 1.5.0 | 1.1.0 | 1.0 | executed by the `ansible_service` | – |
+| 1.5.0 | `main` (next release) | 1.0 | executed by the `ansible_service` | containers: Ubuntu 22.04/24.04/26.04, Debian 12/13, AlmaLinux 9/10 (see [Test matrix](#test-matrix)) |
 
 From SLM 1.5.0 on, compatibility follows the playbook contract (`playbookContract` in `capability.json`): the major
 version must equal the SLM's and the minor version must not be greater than the SLM's; the SLM rejects incompatible

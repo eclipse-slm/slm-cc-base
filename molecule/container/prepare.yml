@@ -1,0 +1,27 @@
+---
+# Make the minimal container look like a typical server: the role expects iptables (all distributions) and firewalld
+# (RedHat family, the role restarts it).
+- name: Prepare
+  hosts: ssh
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Install iptables (Debian family)
+      ansible.builtin.apt:
+        name: iptables
+        update_cache: true
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Install iptables and firewalld (RedHat family)
+      ansible.builtin.dnf:
+        name:
+          - iptables-nft
+          - firewalld
+      when: ansible_facts['os_family'] == "RedHat"
+
+    - name: Start firewalld (RedHat family)
+      ansible.builtin.systemd_service:
+        name: firewalld
+        state: started
+        enabled: true
+      when: ansible_facts['os_family'] == "RedHat"
