@@ -17,7 +17,7 @@ jobs:
   molecule:
     uses: eclipse-slm/slm-ansible-service/.github/workflows/molecule-container-test.yml@main
     with:
-      image: ansible-ee-cc-base
+      image: ghcr.io/eclipse-slm/ansible-ee-cc-base
       scenario: container
     permissions:
       contents: read
