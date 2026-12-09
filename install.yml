@@ -8,9 +8,20 @@
       ansible.builtin.include_role:
         name: "node_exporter"
 
-    # Resource Management registers the Prometheus target (Consul) from service_meta
-    - name: "Report the node_exporter port"
+    # The services this capability installed (slm_services v1): the Resource Management describes them in the
+    # Asset Interfaces Description of the resource, prometheus-aas scrapes the interfaces for prometheus-metrics
+    - name: "Report the installed services"
       ansible.builtin.set_stats:
         data:
-          service_meta:
-            node_exporter_port: "9100"
+          slm_services:
+            version: 1
+            services:
+              - name: node_exporter
+                interfaces:
+                  - id: metrics
+                    protocol: http
+                    port: 9100
+                    path: /metrics
+                    content_type: text/plain
+                    purposes:
+                      - prometheus-metrics
