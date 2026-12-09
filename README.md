@@ -20,8 +20,8 @@ The playbooks use the role [`node_exporter`](https://github.com/eclipse-slm/slm-
 | `UNINSTALL` | `uninstall.yml` | `ssh` | none | none; stops the service, removes the firewall rule, the service file, `/opt/node-exporter/` and the user |
 
 Both playbooks target the inventory group `ssh` and read no `slm` / `slm_secrets` variables. In the SLM, Resource
-Management registers / deregisters the Prometheus target (Consul) from the reported `service_meta`; the playbooks do not
-access Consul or Vault.
+Management describes the reported `slm_services` in the Asset Interfaces Description of the resource (removed with the
+capability), from which prometheus-aas takes the scrape target; the playbooks do not access Consul or Vault.
 
 ## Usage with Eclipse SLM
 
