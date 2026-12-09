@@ -16,12 +16,12 @@ The playbooks use the role [`node_exporter`](https://github.com/eclipse-slm/slm-
 
 | Action | Playbook | Connection | Parameters | Result |
 |---|---|---|---|---|
-| `INSTALL` | `install.yml` | `ssh` | none | `set_stats`: `service_meta: {node_exporter_port: "9100"}` |
+| `INSTALL` | `install.yml` | `ssh` | none | `set_stats`: `slm_services` (node_exporter, interface `metrics`: http, 9100, `/metrics`, purpose `prometheus-metrics`) |
 | `UNINSTALL` | `uninstall.yml` | `ssh` | none | none; stops the service, removes the firewall rule, the service file, `/opt/node-exporter/` and the user |
 
 Both playbooks target the inventory group `ssh` and read no `slm` / `slm_secrets` variables. In the SLM, Resource
-Management registers / deregisters the Prometheus target (Consul) from the reported `service_meta`; the playbooks do not
-access Consul or Vault.
+Management describes the reported `slm_services` in the Asset Interfaces Description of the resource (removed with the
+capability), from which prometheus-aas takes the scrape target; the playbooks do not access Consul or Vault.
 
 ## Usage with Eclipse SLM
 
@@ -63,7 +63,7 @@ No extra vars are needed. Get the role in one of two ways:
    ```
    The image runs as user `1000:0` with home `/home/runner`; the mounted SSH key must be readable by uid 1000.
 
-The result is reported with `set_stats` (`service_meta.node_exporter_port`); `ansible-playbook` prints it with
+The result is reported with `set_stats` (`slm_services`, the services and their interfaces); `ansible-playbook` prints it with
 `ANSIBLE_SHOW_CUSTOM_STATS=true`.
 
 ## Execution environment
